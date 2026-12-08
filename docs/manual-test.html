@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Site Blocker 手動テスト手順書</title>
+    <style>
+      :root {
+        --text: #202124;
+        --muted: #5f6368;
+        --line: #dadce0;
+        --accent: #1a73e8;
+        --ok: #188038;
+        --ng: #c5221f;
+        --na: #80868b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      main {
+        max-width: 860px;
+        margin: 40px auto;
+        padding: 0 24px;
+      }
+
+      h1 {
+        font-size: 26px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+
+      h2 {
+        border-bottom: 2px solid var(--line);
+        font-size: 19px;
+        margin: 40px 0 12px;
+        padding-bottom: 4px;
+      }
+
+      h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f8f9fa;
+        font-weight: 600;
+      }
+
+      input[type='text'],
+      textarea {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font: inherit;
+        padding: 4px 8px;
+        width: 100%;
+      }
+
+      textarea {
+        min-height: 2.6em;
+        resize: vertical;
+      }
+
+      code {
+        background: #f1f3f4;
+        border-radius: 3px;
+        font-size: 0.92em;
+        padding: 1px 4px;
+      }
+
+      .lead {
+        color: var(--muted);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+
+      button {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        cursor: pointer;
+        font: inherit;
+        padding: 4px 14px;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .progress {
+        color: var(--muted);
+        margin-left: auto;
+        align-self: center;
+      }
+
+      .case {
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--line);
+        border-radius: 6px;
+        margin: 16px 0;
+        padding: 16px 20px;
+      }
+
+      .case[data-result='OK'] {
+        border-left-color: var(--ok);
+      }
+
+      .case[data-result='NG'] {
+        border-left-color: var(--ng);
+      }
+
+      .case[data-result='対象外'] {
+        border-left-color: var(--na);
+      }
+
+      .case ol {
+        margin: 8px 0;
+        padding-left: 22px;
+      }
+
+      .expected {
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin: 8px 0 12px;
+        padding: 8px 12px;
+      }
+
+      .expected strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .result {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin-bottom: 8px;
+      }
+
+      .badge {
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0 8px;
+      }
+
+      .badge.OK {
+        background: #e6f4ea;
+        color: var(--ok);
+      }
+
+      .badge.NG {
+        background: #fce8e6;
+        color: var(--ng);
+      }
+
+      .badge.対象外 {
+        background: #f1f3f4;
+        color: var(--na);
+      }
+
+      .badge.未実施 {
+        color: var(--muted);
+      }
+
+      @media print {
+        main {
+          margin: 0;
+          max-width: none;
+        }
+
+        .toolbar {
+          display: none;
+        }
+
+        .case {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Site Blocker 手動テスト手順書</h1>
+      <p class="lead">
+        自動テスト(<code>npm test</code> と <code>npm run test:e2e</code>)で確かめられない項目を、Chromebook実機で確認する手順です。拡張を更新して配布する前に、全項目を実施します。
+      </p>
+
+      <div class="toolbar">
+        <button type="button" class="primary" id="print">印刷・PDF保存</button>
+        <button type="button" id="clear">記入内容を消す</button>
+        <span class="progress" id="progress"></span>
+      </div>
+      <p class="lead">記入内容はこのブラウザに自動で保存されます。</p>
+
+      <h2>実施記録</h2>
+      <table>
+        <tbody>
+          <tr><th scope="row">実施日</th><td><input type="text" data-field="date" /></td></tr>
+          <tr><th scope="row">実施者</th><td><input type="text" data-field="tester" /></td></tr>
+          <tr><th scope="row">拡張のバージョン</th><td><input type="text" data-field="version" /></td></tr>
+          <tr><th scope="row">ChromeOSのバージョン</th><td><input type="text" data-field="os" /></td></tr>
+          <tr><th scope="row">ログインしたアカウント</th><td><input type="text" data-field="account" /></td></tr>
+        </tbody>
+      </table>
+
+      <h2>準備</h2>
+      <ul>
+        <li>ブロック対象として、普段使わないサイトを2つ決めます。例として <code>example.com</code> と <code>example.org/docs</code> を使います。</li>
+        <li>時計を用意します。M-05、M-06、M-08は時刻を記録します。</li>
+      </ul>
+
+      <h2>テストケース一覧</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>確認項目</th><th>結果</th></tr>
+        </thead>
+        <tbody id="summary"></tbody>
+      </table>
+
+      <h2>テストケース</h2>
+
+      <section class="case" id="M-01">
+        <h3>M-01 Chromebookに拡張を入れられる</h3>
+        <ol>
+          <li>お子さんの学校アカウントでChromebookにログインします。</li>
+          <li>ウェブストアの限定公開URLを開き、拡張を追加します。ストア公開前に試す場合は、<code>chrome://extensions</code> のデベロッパーモードで読み込みます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          拡張が追加され、管理画面が自動で開きます。追加できない場合は、学校の管理者による制限の可能性があるため、表示されたメッセージを記録します。
+        </div>
+      </section>
+
+      <section class="case" id="M-02">
+        <h3>M-02 初期設定とシークレットの許可ができる</h3>
+        <ol>
+          <li>開いた管理画面でパスワードを2回入力し、「設定する」を押します。</li>
+          <li>10分以内に <code>chrome://extensions</code> を開き、Site Blockerの「詳細」から「シークレット モードでの実行を許可する」をオンにします。</li>
+          <li>管理画面を開き直し、ログインします。</li>
+          <li>ブロックリストに <code>example.com</code> と <code>example.org/docs</code> を登録します。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          管理画面の「シークレットモード」欄に「許可されています」と出ます。学校アカウントでシークレットモード自体が使えない場合は、M-03とM-04を「対象外」とします。
+        </div>
+      </section>
+
+      <section class="case" id="M-03">
+        <h3>M-03 シークレットモードでもブロックされる</h3>
+        <ol>
+          <li>シークレットウィンドウを開きます。</li>
+          <li><code>https://example.com</code> を開きます。</li>
+          <li><code>https://example.org/docs</code> を開きます。</li>
+          <li><code>https://example.org/</code> を開きます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順2と3は「このサイトにアクセスできません」の画面になります。手順4は通常どおり開けます。
+        </div>
+      </section>
+
+      <section class="case" id="M-04">
+        <h3>M-04 シークレットモードにもリストの変更が反映される</h3>
+        <ol>
+          <li>通常のウィンドウで管理画面を開き、<code>example.net</code> を追加します。</li>
+          <li>再起動せずに、シークレットウィンドウで <code>https://example.net</code> を開きます。</li>
+          <li>通常のウィンドウで <code>example.net</code> を削除し、シークレットウィンドウで同じURLを開き直します。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順2はブロックされ、手順3は開けます。
+        </div>
+      </section>
+
+      <section class="case" id="M-05">
+        <h3>M-05 再起動後も制限が残り、起動時刻がログに出る</h3>
+        <ol>
+          <li>時刻を記録し、Chromebookをシャットダウンします。</li>
+          <li>5分以上待ってから起動し、同じアカウントでログインします。</li>
+          <li><code>https://example.com</code> を開きます。</li>
+          <li>管理画面の「稼働ログ」を見ます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順3はブロックされます。稼働ログに、手順2で起動した時刻が出ます。
+        </div>
+      </section>
+
+      <section class="case" id="M-06">
+        <h3>M-06 スリープから復帰した時刻がログに出る</h3>
+        <ol>
+          <li>時刻を記録し、Chromebookの蓋を閉じます。</li>
+          <li>5分以上待ってから蓋を開けます。</li>
+          <li>管理画面の「稼働ログ」を見ます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          蓋を開けた時刻が出ます。拡張を止めて戻した時と区別できないことを、保護者が把握しておきます。
+        </div>
+      </section>
+
+      <section class="case" id="M-07">
+        <h3>M-07 Chromeの設定画面がChromebookでも開けない</h3>
+        <ol>
+          <li>初期設定から10分以上たってから、アドレスバーに <code>chrome://settings</code> を入力して開きます。</li>
+          <li>同じく <code>chrome://extensions</code> を開きます。</li>
+          <li>Chromeのメニューから「設定」を開きます。</li>
+          <li><code>Ctrl + H</code> を押して履歴を開きます。</li>
+          <li><code>Ctrl + Shift + Del</code> を押して閲覧データの削除画面を開きます。</li>
+          <li>サイドパネルを開き、履歴を表示できるかを見ます。</li>
+          <li>シェルフの時計を押し、歯車アイコンからChromeOSの設定アプリを開きます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順1から5はブロック画面になります。手順6でサイドパネルに履歴が出る場合は、そこから削除できるかをメモに記録します。手順7は開けます。これは仕様書に書いた既知の限界です。
+        </div>
+      </section>
+
+      <section class="case" id="M-08">
+        <h3>M-08 解除ボタンから10分後に再びブロックされる</h3>
+        <ol>
+          <li>管理画面で「10分間ブロックを解除」を押し、時刻を記録します。</li>
+          <li><code>chrome://extensions</code> を開き、開けることを確かめます。そのタブは開いたままにします。</li>
+          <li>11分後にそのタブを見ます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順2は開けます。手順3ではタブがブロック画面に変わっています。確認は1分ごとなので、最大で1分ほど遅れることがあります。
+        </div>
+      </section>
+
+      <section class="case" id="M-09">
+        <h3>M-09 アイコンが普段は目立たず、管理画面を開ける</h3>
+        <ol>
+          <li>ツールバーを見ます。</li>
+          <li>パズルピースのアイコン(拡張機能メニュー)を開き、Site Blockerを押します。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順1ではツールバーにアイコンが出ていません。手順2で管理画面が開きます。アイコンの形が崩れていないことも確かめます。
+        </div>
+      </section>
+
+      <section class="case" id="M-10">
+        <h3>M-10 パスワードを忘れたときに入れ直せる</h3>
+        <ol>
+          <li>管理画面に登録しているブロックリストを書き留めます。</li>
+          <li>拡張機能メニューでSite Blockerの「︙」を押し、「Chrome から削除」を選びます。</li>
+          <li>拡張を入れ直し、新しいパスワードで初期設定します。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順2で削除でき、手順3の後はブロックリストが空になっています。書き留めたリストを登録し直せば元の状態に戻ります。
+        </div>
+      </section>
+
+      <section class="case" id="M-11">
+        <h3>M-11 既知の抜け道の状態を把握する</h3>
+        <p>防ぐことが目的ではなく、どの抜け道が開いているかを保護者が把握するための確認です。</p>
+        <ol>
+          <li>ログイン画面で「ゲストとしてブラウジング」が表示されるかを見ます。</li>
+          <li>ログイン画面で「ユーザーを追加」が表示されるかを見ます。</li>
+          <li>拡張のページ(管理画面かブロック画面)で <code>Ctrl + Shift + I</code> を押し、開発者ツールが開くかを見ます。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          表示された抜け道をメモ欄に記録します。どれかが使える状態でも、v1では受け入れて運用します。
+        </div>
+      </section>
+
+      <section class="case" id="M-12">
+        <h3>M-12 許可時間帯の間だけサイトを開ける</h3>
+        <ol>
+          <li>管理画面の「許可する時間帯」で <code>example.com</code> を選び、今日の曜日と、今から5分間の時間帯を登録します。</li>
+          <li><code>https://example.com</code> を開き、そのタブは開いたままにします。</li>
+          <li>時間帯の終了から1分後にそのタブを見ます。</li>
+          <li>ChromeOSの設定アプリでタイムゾーンを別の地域に変え、もう一度 <code>https://example.com</code> を開きます。終わったらタイムゾーンを元に戻します。</li>
+        </ol>
+        <div class="expected">
+          <strong>期待結果</strong>
+          手順2は開けます。手順3ではタブがブロック画面に変わっています。手順4はブロックされます。判定は登録時のタイムゾーンで行うためです。
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = 'site-blocker-manual-test';
+      const RESULTS = ['OK', 'NG', '対象外'];
+      const cases = [...document.querySelectorAll('.case')];
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+      function save() {
+        const data = { fields: {}, results: {}, notes: {} };
+        for (const input of document.querySelectorAll('[data-field]')) {
+          data.fields[input.dataset.field] = input.value;
+        }
+        for (const section of cases) {
+          const checked = section.querySelector('input[type="radio"]:checked');
+          data.results[section.id] = checked ? checked.value : '';
+          data.notes[section.id] = section.querySelector('textarea').value;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function renderSummary() {
+        const rows = cases.map((section) => {
+          const result = section.dataset.result || '未実施';
+          const row = document.createElement('tr');
+          const id = document.createElement('td');
+          const title = document.createElement('td');
+          const status = document.createElement('td');
+          const link = document.createElement('a');
+          const badge = document.createElement('span');
+          link.href = `#${section.id}`;
+          link.textContent = section.id;
+          id.append(link);
+          title.textContent = section.querySelector('h3').textContent.replace(`${section.id} `, '');
+          badge.className = `badge ${result}`;
+          badge.textContent = result;
+          status.append(badge);
+          row.append(id, title, status);
+          return row;
+        });
+        document.getElementById('summary').replaceChildren(...rows);
+
+        const done = cases.filter((section) => section.dataset.result).length;
+        const failed = cases.filter((section) => section.dataset.result === 'NG').length;
+        document.getElementById('progress').textContent =
+          `実施 ${done} / ${cases.length} 件、NG ${failed} 件`;
+      }
+
+      for (const input of document.querySelectorAll('[data-field]')) {
+        input.value = saved.fields?.[input.dataset.field] ?? '';
+        input.addEventListener('input', save);
+      }
+
+      for (const section of cases) {
+        const result = document.createElement('div');
+        result.className = 'result';
+        for (const value of RESULTS) {
+          const label = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = `${section.id}-result`;
+          radio.value = value;
+          radio.checked = saved.results?.[section.id] === value;
+          radio.addEventListener('change', () => {
+            section.dataset.result = value;
+            save();
+            renderSummary();
+          });
+          label.append(radio, ` ${value}`);
+          result.append(label);
+        }
+
+        const note = document.createElement('textarea');
+        note.placeholder = 'メモ(NGの内容、表示されたメッセージ、時刻など)';
+        note.value = saved.notes?.[section.id] ?? '';
+        note.addEventListener('input', save);
+
+        if (saved.results?.[section.id]) section.dataset.result = saved.results[section.id];
+        section.append(result, note);
+      }
+
+      document.getElementById('print').addEventListener('click', () => window.print());
+      document.getElementById('clear').addEventListener('click', () => {
+        if (!confirm('記入した内容をすべて消しますか？')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+
+      renderSummary();
+    </script>
+  </body>
+</html>

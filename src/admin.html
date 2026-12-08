@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理画面</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <main>
+      <h1>管理画面</h1>
+
+      <form id="setup-view" hidden>
+        <h2>初期設定</h2>
+        <p>管理画面のパスワードを決めてください。忘れると復旧できません。</p>
+        <label>パスワード(8文字以上)<input id="setup-password" type="password" minlength="8" required /></label>
+        <label>もう一度入力<input id="setup-confirm" type="password" minlength="8" required /></label>
+        <button type="submit">設定する</button>
+        <p id="setup-error" class="error" role="alert"></p>
+      </form>
+
+      <form id="login-view" hidden>
+        <label>パスワード<input id="login-password" type="password" required /></label>
+        <button type="submit">開く</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+
+      <div id="main-view" hidden>
+        <section>
+          <h2>ブロックリスト</h2>
+          <p>ドメイン(example.com)か、ページのURL(example.com/settings)を登録します。</p>
+          <form id="add-form">
+            <input id="add-entry" type="text" aria-label="ブロックするサイト" required />
+            <button type="submit">追加</button>
+          </form>
+          <p id="add-error" class="error" role="alert"></p>
+          <ul id="blocklist"></ul>
+        </section>
+
+        <section>
+          <h2>許可する時間帯</h2>
+          <p>ブロックリストのサイトを、選んだ曜日と時間帯だけ開けるようにします。</p>
+          <form id="allow-form">
+            <label>サイト<select id="allow-entry" required></select></label>
+            <fieldset id="allow-days" class="days">
+              <legend>曜日</legend>
+            </fieldset>
+            <div class="times">
+              <label>開始<input id="allow-start" type="time" value="08:00" required /></label>
+              <label>終了<input id="allow-end" type="time" value="15:00" required /></label>
+            </div>
+            <button type="submit">追加</button>
+          </form>
+          <p id="allow-error" class="error" role="alert"></p>
+          <ul id="allow-list"></ul>
+          <p id="time-zone-status" class="note"></p>
+        </section>
+
+        <section>
+          <h2>シークレットモード</h2>
+          <p id="incognito-status"></p>
+        </section>
+
+        <section>
+          <h2>Chromeの設定画面</h2>
+          <p id="unlock-status"></p>
+          <button id="unlock-button" type="button">10分間ブロックを解除</button>
+        </section>
+
+        <section>
+          <h2>稼働ログ</h2>
+          <p>PCを開いて拡張が動き始めた時刻です。起動とスリープからの復帰を、新しい順に表示します。</p>
+          <ul id="start-times"></ul>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

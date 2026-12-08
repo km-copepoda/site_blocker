@@ -1,0 +1,42 @@
+body {
+  margin: 0;
+  background: #fff;
+  color: #5f6368;
+  font-family: 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 512px;
+  margin: 14vh auto 0;
+  padding: 0 24px;
+}
+
+h1 {
+  color: #202124;
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+
+ul {
+  margin: 8px 0 16px;
+  padding-left: 20px;
+}
+
+.code {
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #202124;
+    color: #9aa0a6;
+  }
+
+  h1 {
+    color: #e8eaed;
+  }
+}

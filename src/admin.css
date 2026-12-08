@@ -1,0 +1,116 @@
+body {
+  margin: 0;
+  color: #202124;
+  font-family: 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 640px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+section {
+  border-top: 1px solid #dadce0;
+  margin-top: 24px;
+  padding-top: 8px;
+}
+
+label {
+  display: block;
+  margin-bottom: 12px;
+}
+
+label input {
+  display: block;
+  margin-top: 4px;
+}
+
+input {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 8px;
+  width: 320px;
+}
+
+button {
+  cursor: pointer;
+  padding: 6px 14px;
+}
+
+ul {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+li {
+  align-items: center;
+  border-bottom: 1px solid #f1f3f4;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.error {
+  color: #c5221f;
+  min-height: 1.6em;
+}
+
+select {
+  margin-top: 4px;
+  display: block;
+  padding: 6px 8px;
+  width: 320px;
+  max-width: 100%;
+}
+
+.days {
+  border: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.days legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.days label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 12px 0 0;
+}
+
+.days input {
+  margin: 0;
+  width: auto;
+}
+
+.times {
+  display: flex;
+  gap: 16px;
+}
+
+.times input {
+  width: 140px;
+}
+
+.note {
+  color: #5f6368;
+  font-size: 13px;
+}
