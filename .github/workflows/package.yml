@@ -1,0 +1,48 @@
+name: Package
+
+# main に入った変更から、ウェブストア用の zip を dist/site-blocker.zip に作ってコミットする。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # E2E テストは動かさないので、Puppeteer の Chrome は取得しない。
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+
+      - run: npm test
+
+      - run: npm run package
+
+      # GITHUB_TOKEN による push では、このワークフローは再実行されない。
+      - name: Commit dist
+        run: |
+          git add dist/site-blocker.zip
+          if git diff --cached --quiet; then
+            echo "zip に変更はありません。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "dist/site-blocker.zip を更新"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -53,6 +53,12 @@ E2EテストはPuppeteerが取得したChromeを使います。Chromebookの実�
 
 アイコンを作り直すときは `node scripts/generate-icons.mjs` を実行します。
 
+## 配布用のzip
+
+mainに変更が入ると、GitHub Actionsがユニットテストを実行し、ウェブストアにアップロードする `dist/site-blocker.zip` を作り直してコミットします。zipには `manifest.json`、`icons/`、`src/` だけを入れます。中身が変わらなければコミットしません。
+
+手元で作るときは `npm run package` を実行します。Windowsでは改行コードがCRLFになることがあるため、手元で作ったzipはコミットせず、Actionsが作ったものを使います。
+
 ## ファイル構成
 
 | パス | 内容 |
@@ -63,5 +69,8 @@ E2EテストはPuppeteerが取得したChromeを使います。Chromebookの実�
 | `src/blocked.html` | ブロック画面 |
 | `src/lib/` | ブロック判定、許可する時間帯、パスワード、稼働ログの処理 |
 | `tests/` | ユニットテストとE2Eテスト |
+| `scripts/package.mjs` | 配布用のzipを作るスクリプト |
+| `.github/workflows/package.yml` | mainへのpushでzipを作り直すワークフロー |
+| `dist/site-blocker.zip` | Actionsが作った最新の配布用zip |
 | `docs/manual-test.html` | 実機での手動テスト手順 |
 | `SPEC.md` | 仕様書 |
