@@ -55,7 +55,7 @@ E2EテストはPuppeteerが取得したChromeを使います。Chromebookの実�
 
 ## 配布用のzip
 
-mainに変更が入ると、GitHub Actionsがユニットテストを実行し、ウェブストアにアップロードする `dist/site-blocker.zip` を作り直してコミットします。zipには `manifest.json`、`icons/`、`src/` だけを入れます。中身が変わらなければコミットしません。
+mainに変更が入ると、GitHub Actionsがユニットテストを実行し、ウェブストアにアップロードする `dist/site-blocker-<バージョン>.zip` を作り直してコミットします。バージョンは `manifest.json` の `version` から取ります。バージョンを上げると古いzipは消え、`dist` には最新の1つだけが残ります。zipには `manifest.json`、`icons/`、`src/` だけを入れます。中身が変わらなければコミットしません。
 
 手元で作るときは `npm run package` を実行します。Windowsでは改行コードがCRLFになることがあるため、手元で作ったzipはコミットせず、Actionsが作ったものを使います。
 
@@ -71,6 +71,6 @@ mainに変更が入ると、GitHub Actionsがユニットテストを実行し�
 | `tests/` | ユニットテストとE2Eテスト |
 | `scripts/package.mjs` | 配布用のzipを作るスクリプト |
 | `.github/workflows/package.yml` | mainへのpushでzipを作り直すワークフロー |
-| `dist/site-blocker.zip` | Actionsが作った最新の配布用zip |
+| `dist/site-blocker-<バージョン>.zip` | Actionsが作った最新の配布用zip |
 | `docs/manual-test.html` | 実機での手動テスト手順 |
 | `SPEC.md` | 仕様書 |

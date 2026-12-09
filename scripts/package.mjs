@@ -1,13 +1,17 @@
-// ウェブストアにアップロードする zip を dist/site-blocker.zip に作る。
+// ウェブストアにアップロードする zip を dist/site-blocker-<manifest のバージョン>.zip に作る。
+// dist には最新のバージョンの zip だけを残す。
 // 中身が同じなら同じバイト列になるよう、更新日時を固定し、ファイルを名前順に並べる。
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const INCLUDE = ['manifest.json', 'icons', 'src'];
-const OUTPUT = join(ROOT, 'dist', 'site-blocker.zip');
+const DIST = join(ROOT, 'dist');
+const { version } = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));
+const OUTPUT_NAME = `site-blocker-${version}.zip`;
+const OUTPUT = join(DIST, OUTPUT_NAME);
 // 1980-01-01 00:00。zip の日時の最小値。
 const DOS_TIME = 0;
 const DOS_DATE = (1 << 5) | 1;
@@ -78,6 +82,9 @@ for (const path of files) {
 }
 
 const central = Buffer.concat(centrals);
-mkdirSync(join(ROOT, 'dist'), { recursive: true });
+mkdirSync(DIST, { recursive: true });
+for (const name of readdirSync(DIST)) {
+  if (/^site-blocker.*\.zip$/.test(name) && name !== OUTPUT_NAME) rmSync(join(DIST, name));
+}
 writeFileSync(OUTPUT, Buffer.concat([...locals, central, endOfCentralDirectory(files.length, central.length, offset)]));
 console.log(`${relative(ROOT, OUTPUT)} に ${files.length} 個のファイルをまとめました。`);

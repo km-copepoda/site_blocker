@@ -1,6 +1,6 @@
 name: Package
 
-# main に入った変更から、ウェブストア用の zip を dist/site-blocker.zip に作ってコミットする。
+# main に入った変更から、ウェブストア用の zip を dist/site-blocker-<バージョン>.zip に作ってコミットする。
 on:
   push:
     branches: [main]
@@ -36,13 +36,13 @@ jobs:
       # GITHUB_TOKEN による push では、このワークフローは再実行されない。
       - name: Commit dist
         run: |
-          git add dist/site-blocker.zip
+          git add -A dist
           if git diff --cached --quiet; then
             echo "zip に変更はありません。"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "dist/site-blocker.zip を更新"
+          git commit -m "dist の配布用zipを更新"
           git pull --rebase origin main
           git push origin HEAD:main
